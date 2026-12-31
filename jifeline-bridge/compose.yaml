@@ -1,0 +1,22 @@
+name: bradix-jifeline
+services:
+  bridge:
+    build: .
+    restart: unless-stopped
+    user: "${BRIDGE_UID:-1000}:${BRIDGE_GID:-1000}"
+    ports:
+      - "127.0.0.1:18081:8081"
+    environment:
+      BRIDGE_AUTH_TOKEN_FILE: /run/bridge-secrets/bridge-token
+      JIFELINE_MOCK_MODE: ${JIFELINE_MOCK_MODE:-true}
+      JIFELINE_ALLOW_LIVE_READ: ${JIFELINE_ALLOW_LIVE_READ:-false}
+      JIFELINE_ID_TOKEN_FILE: /run/bridge-secrets/jifeline-id-token
+      ALLOW_EXTERNAL_SEND: "false"
+    volumes:
+      - ./secrets:/run/bridge-secrets:ro
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
